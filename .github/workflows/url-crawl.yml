@@ -1,0 +1,38 @@
+name: URL Crawl
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run URL crawler
+        env:
+          SOURCE_DIR: content
+          PROCESSED_DIR: processed
+          OUTPUT_DIR: output
+          LOG_FILE: artifacts/url_crawl.log
+        run: |
+          python scripts/collect_urls.py
+
+      - name: Upload crawler logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: url-crawl-logs
+          path: artifacts/url_crawl.log
